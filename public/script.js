@@ -117,13 +117,15 @@
         });
 
         if (!response.ok) {
-          throw new Error("Unauthorized");
+          var info = {};
+          try { info = await response.json(); } catch (e) {}
+          throw new Error(response.status === 401 ? "Invalid passcode." : (info.error || "Login failed. Please try again."));
         }
 
-        window.location.href = "admin.html";
+        window.location.href = "/admin";
       } catch (error) {
         if (loginMessage) {
-          loginMessage.textContent = "Invalid passcode.";
+          loginMessage.textContent = error && error.message && error.message !== "Failed to fetch" ? error.message : "Login failed. Please try again.";
           loginMessage.classList.add("show", "error");
         }
       }

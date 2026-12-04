@@ -1,4 +1,22 @@
-<!DOCTYPE html>
+// Admin dashboard, served only to logged-in admins.
+// The page lives here (not in /public) so it can't be opened by typing its URL.
+import { isAuthenticated } from "../lib/auth.js";
+
+export async function onRequestGet({ request, env }) {
+  if (!(await isAuthenticated(request, env))) {
+    return new Response(null, { status: 302, headers: { Location: "/admin-login.html", "Cache-Control": "no-store" } });
+  }
+  return new Response(PAGE, {
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow",
+      "X-Frame-Options": "DENY"
+    }
+  });
+}
+
+const PAGE = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -82,9 +100,4 @@
   </main>
 </body>
 </html>
-
-
-
-
-
-
+`;

@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
+Disallow: /admin
 Disallow: /admin-login.html
 
 Sitemap: https://roboreachfoundation.org/sitemap.xml

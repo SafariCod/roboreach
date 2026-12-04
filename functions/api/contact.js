@@ -36,7 +36,13 @@ export async function onRequestPost(context) {
 
   const key = `contact:${entry.timestamp}:${crypto.randomUUID()}`;
   await env.ROBOREACH_KV.put(key, JSON.stringify(entry));
-  notifySubmission(context, { title: `Website message: ${entry.data.subject || "General"} from ${entry.data.name}`, data: entry.data, replyTo: entry.data.email });
+  const isSponsor = entry.data.subject === "Sponsorship";
+  notifySubmission(context, {
+    title: `${isSponsor ? "Sponsorship inquiry" : "Website message: " + (entry.data.subject || "General")} from ${entry.data.name}`,
+    data: entry.data,
+    replyTo: entry.data.email,
+    to: isSponsor ? (env.NOTIFY_SPONSORS_TO || "sponsors@roboreachfoundation.org") : undefined
+  });
   return json({ ok: true });
 }
 

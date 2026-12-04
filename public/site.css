@@ -95,8 +95,8 @@ ul { padding-left: 1.2em; }
 .btn-dark:hover { background: var(--ink-3); color: #fff; }
 .btn-outline { border-color: currentColor; color: var(--text); background: transparent; }
 .btn-outline:hover { color: var(--violet); }
-.dark .btn-outline, .site-header .btn-outline { color: #fff; border-color: rgba(255,255,255,.4); }
-.dark .btn-outline:hover, .site-header .btn-outline:hover { border-color: #fff; color: #fff; }
+.dark .btn-outline, .site-header .btn-outline, .cta-band .btn-outline { color: #fff; border-color: rgba(255,255,255,.4); }
+.dark .btn-outline:hover, .site-header .btn-outline:hover, .cta-band .btn-outline:hover { border-color: #fff; color: #fff; }
 .btn-sm { padding: .6rem 1rem; min-height: 40px; font-size: .92rem; }
 .btn-block { width: 100%; }
 .btn-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }

@@ -1,16 +1,12 @@
+import { isAuthenticated } from "../../../lib/auth.js";
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   if (!env.ROBOREACH_KV) {
     return json({ error: "KV binding missing" }, 500);
   }
 
-  const token = getCookie(request.headers.get("Cookie") || "", "admin_session");
-  if (!token) {
-    return json({ error: "Unauthorized" }, 401);
-  }
-
-  const session = await env.ROBOREACH_KV.get(`session:${token}`);
-  if (!session) {
+  if (!(await isAuthenticated(request, env))) {
     return json({ error: "Unauthorized" }, 401);
   }
 
@@ -31,15 +27,6 @@ export async function onRequestPost(context) {
   await Promise.all(list.keys.map((entry) => env.ROBOREACH_KV.delete(entry.name)));
 
   return json({ ok: true });
-}
-
-function getCookie(cookieHeader, name) {
-  const parts = cookieHeader.split(";").map((item) => item.trim());
-  for (const part of parts) {
-    const [k, v] = part.split("=");
-    if (k === name) return v || "";
-  }
-  return "";
 }
 
 function json(data, status = 200, headers = {}) {
