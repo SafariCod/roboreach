@@ -433,3 +433,12 @@ fieldset { border: 0; padding: 0; margin: 0 0 1.1rem; }
 .people.p3 { grid-template-columns: repeat(3, 1fr); max-width: 880px; margin-inline: auto; }
 @media (max-width: 760px) { .people.p3 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .people.p3 { grid-template-columns: 1fr; } }
+
+/* Copy-to-clipboard notice */
+.toast {
+  position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 1rem); z-index: 200;
+  background: var(--ink); color: #fff; padding: .8rem 1.2rem; border-radius: 999px; font-weight: 600; font-size: .95rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+  max-width: calc(100% - 2rem); text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }

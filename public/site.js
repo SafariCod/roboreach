@@ -102,4 +102,43 @@
       });
     }
   }
+  // Sponsorship package preselect: contact.html?topic=sponsor&tier=team
+  var msgBox = document.getElementById("message");
+  if (msgBox && !msgBox.value) {
+    var tiers = {
+      community: "the Community sponsorship package ($250)",
+      team: "the Team sponsorship package ($500)",
+      robot: "the Robot sponsorship package ($1,000)",
+      title: "the Founding Title sponsorship package ($2,500)",
+      custom: "a custom sponsorship"
+    };
+    var tier = new URLSearchParams(window.location.search).get("tier");
+    if (tier && tiers[tier]) msgBox.value = "Hi! I'm interested in " + tiers[tier] + " for my business. ";
+  }
+
+  // Email links: also copy the address, since many computers have no mail app set up
+  var toast;
+  function showToast(text) {
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toast.classList.remove("show"); }, 3500);
+  }
+  document.querySelectorAll('a[href^="mailto:"]').forEach(function (a) {
+    var email = a.getAttribute("href").slice(7).split("?")[0];
+    a.addEventListener("click", function () {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(email).then(function () {
+          showToast("Copied " + email + " to your clipboard");
+        }, function () {});
+      }
+    });
+  });
 })();
