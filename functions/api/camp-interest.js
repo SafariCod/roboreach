@@ -1,3 +1,5 @@
+import { notifySubmission } from "../../lib/notify.js";
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   if (!env.ROBOREACH_KV) {
@@ -36,6 +38,7 @@ export async function onRequestPost(context) {
 
   const key = `camp:${entry.timestamp}:${crypto.randomUUID()}`;
   await env.ROBOREACH_KV.put(key, JSON.stringify(entry));
+  notifySubmission(context, { title: `Camp interest: ${entry.data.parent_name} (${entry.data.student_count} student(s))`, data: entry.data, replyTo: entry.data.parent_email });
   return json({ ok: true });
 }
 

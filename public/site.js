@@ -1,0 +1,105 @@
+/* RoboReach Foundation — public site behavior. Admin pages use script.js. */
+(function () {
+  // Mobile navigation
+  var toggle = document.querySelector(".nav-toggle");
+  var menu = document.getElementById("nav-menu");
+  if (toggle && menu) {
+    toggle.addEventListener("click", function () {
+      var open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!open));
+      menu.classList.toggle("open", !open);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.classList.contains("open")) {
+        menu.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+  }
+
+  // Footer year
+  document.querySelectorAll("[data-year]").forEach(function (n) { n.textContent = new Date().getFullYear(); });
+
+  // Forms -> Cloudflare Pages Functions (same endpoints as before)
+  function wire(formId, endpoint, msgId, okText) {
+    var form = document.getElementById(formId);
+    if (!form) return;
+    var msg = document.getElementById(msgId);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = form.querySelector("[type=submit]");
+      var payload = {};
+      new FormData(form).forEach(function (v, k) { payload[k] = String(v || "").trim(); });
+      if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Sending…"; }
+      fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        .then(function (r) {
+          if (!r.ok) throw new Error("bad");
+          form.reset();
+          msg.textContent = okText;
+          msg.className = "status-msg ok";
+        })
+        .catch(function () {
+          msg.textContent = "Sorry, that didn't go through. Please try again or email us directly.";
+          msg.className = "status-msg err";
+        })
+        .then(function () { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; } });
+    });
+  }
+  wire("contact-form", "/api/contact", "contact-msg", "Thanks! Your message was received. We'll reply by email within 2 business days.");
+  wire("camp-interest-form", "/api/camp-interest", "camp-msg", "Thanks! You're on the list. We'll email you when 2027 enrollment opens.");
+
+  // Contact topic preselect: contact.html?topic=sponsor
+  var topic = document.getElementById("subject");
+  if (topic) {
+    var q = new URLSearchParams(window.location.search).get("topic");
+    var map = { sponsor: "Sponsorship", donate: "Donation", camp: "Camp & programs", space: "Space / in-kind support", volunteer: "Volunteering / mentoring" };
+    if (q && map[q]) topic.value = map[q];
+  }
+
+  // Givebutter embed fallback
+  var gb = document.getElementById("gb-root");
+  if (gb) {
+    window.setTimeout(function () {
+      var loaded = window.customElements && window.customElements.get && window.customElements.get("givebutter-widget");
+      if (window.__gbFailed || !loaded) {
+        var fb = document.getElementById("gb-fallback");
+        if (fb) fb.hidden = false;
+      }
+    }, 4000);
+  }
+  // Founding sponsor goal meter: edit data-raised in sponsors.html
+  document.querySelectorAll("[data-goal]").forEach(function (g) {
+    var goal = Number(g.dataset.goal) || 10000, raised = Number(g.dataset.raised) || 0;
+    if (raised <= 0) return;
+    var pct = Math.min(100, Math.round(raised / goal * 100));
+    g.querySelector(".goal-fill").style.width = pct + "%";
+    var bar = g.querySelector("[role=progressbar]"); if (bar) bar.setAttribute("aria-valuenow", String(raised));
+    g.querySelector(".goal-text").textContent = "$" + raised.toLocaleString() + " committed (" + pct + "%). Join them.";
+  });
+  // Donor thank-you page: Givebutter appends gb_amount / gb_frequency to the URL
+  var thanksLead = document.getElementById("thanks-lead");
+  if (thanksLead) {
+    var qs = new URLSearchParams(window.location.search);
+    var amt = parseFloat(qs.get("gb_amount"));
+    var freq = (qs.get("gb_frequency") || "").toLowerCase();
+    if (isFinite(amt) && amt > 0 && amt < 10000000) {
+      var money = amt.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: amt % 1 ? 2 : 0 });
+      var recurring = freq && freq !== "once" && freq !== "one-time" && freq !== "onetime";
+      var per = freq === "monthly" ? " every month" : freq === "quarterly" ? " every quarter" : freq === "yearly" || freq === "annually" ? " every year" : "";
+      document.getElementById("thanks-title").textContent = "Thank you for your " + money + (recurring ? " recurring" : "") + " gift!";
+      thanksLead.textContent = "Your " + money + per + " helps put real robots in the hands of students who'd otherwise never get the chance. We're grateful you're part of RoboReach from the very start.";
+    }
+    var shareBtn = document.getElementById("share-btn");
+    var shareMsg = document.getElementById("share-msg");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        var data = { title: "RoboReach Foundation", text: "I just supported RoboReach Foundation, bringing VEX IQ robotics to students in Doral, FL. Join me!", url: "https://roboreachfoundation.org/" };
+        if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(data.url).then(function () { shareMsg.textContent = "Link copied! Paste it anywhere to share."; });
+        } else { shareMsg.textContent = "Share this link: " + data.url; }
+      });
+    }
+  }
+})();

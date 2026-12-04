@@ -208,8 +208,8 @@
     }, 1200);
   }
 
-  var sponsorCarousel = document.querySelector("[data-sponsor-carousel]");
-  if (sponsorCarousel) {
+  var sponsorCarousels = Array.prototype.slice.call(document.querySelectorAll("[data-sponsor-carousel]"));
+  sponsorCarousels.forEach(function (sponsorCarousel) {
     var slides = Array.prototype.slice.call(sponsorCarousel.querySelectorAll(".sponsor-slide"));
     if (slides.length > 1) {
       var active = 0;
@@ -219,5 +219,5 @@
         slides[active].classList.add("is-active");
       }, 2600);
     }
-  }
+  });
 })();

@@ -664,6 +664,11 @@ p {
   justify-content: center;
 }
 
+.sponsor-carousel-compact {
+  min-height: 110px;
+  max-width: 340px;
+}
+
 .sponsor-slide {
   display: none;
   margin: 0;
@@ -681,6 +686,11 @@ p {
   max-width: 85%;
   margin: 0 auto;
   object-fit: contain;
+}
+
+.sponsor-carousel-compact .sponsor-slide img {
+  max-height: 58px;
+  max-width: 78%;
 }
 
 .page-hero {
