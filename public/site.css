@@ -442,3 +442,19 @@ fieldset { border: 0; padding: 0; margin: 0 0 1.1rem; }
   max-width: calc(100% - 2rem); text-align: center;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* "Why Doral first" section (index.html) */
+.section-tint { background: var(--lav-soft); }
+.gap-stats { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.gap-stats li { display: grid; grid-template-columns: 6.2rem 1fr; gap: 1rem; align-items: center; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.4rem; box-shadow: var(--shadow); }
+.gap-stats b { font-family: var(--font-head); font-size: clamp(2.1rem, 4vw, 2.7rem); line-height: 1; color: var(--violet); letter-spacing: -.02em; }
+.gap-stats span { color: var(--muted); }
+.sources { font-size: .86rem; color: var(--muted); margin: 2rem 0 0; }
+@media (max-width: 420px) { .gap-stats li { grid-template-columns: 1fr; gap: .35rem; } }
+
+/* Long-term vision step in the status timeline (index.html) */
+.status .status-vision { grid-column: 1 / -1; background: var(--lav-soft); border-style: dashed; border-color: #b3aeee; }
+.pill-vision { background: var(--violet); color: #fff; }
+
+/* Let long email addresses wrap on very narrow phones */
+a[href^="mailto:"] { overflow-wrap: anywhere; }
