@@ -22,32 +22,37 @@
   document.querySelectorAll("[data-year]").forEach(function (n) { n.textContent = new Date().getFullYear(); });
 
   // Forms -> Cloudflare Pages Functions (same endpoints as before)
-  function wire(formId, endpoint, msgId, okText) {
+  // On success the visitor is sent to a thank-you page.
+  function wire(formId, endpoint, msgId, thanksUrl) {
     var form = document.getElementById(formId);
     if (!form) return;
     var msg = document.getElementById(msgId);
+    var btn = form.querySelector("[type=submit]");
+    function resetBtn() { if (btn && btn.dataset.label) { btn.disabled = false; btn.textContent = btn.dataset.label; } }
+    // Coming back with the Back button can restore the page with the button still "Sending…"
+    window.addEventListener("pageshow", function (e) { if (e.persisted) resetBtn(); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var btn = form.querySelector("[type=submit]");
       var payload = {};
       new FormData(form).forEach(function (v, k) { payload[k] = String(v || "").trim(); });
       if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Sending…"; }
+      msg.textContent = "";
+      msg.className = "status-msg";
       fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
         .then(function (r) {
           if (!r.ok) throw new Error("bad");
           form.reset();
-          msg.textContent = okText;
-          msg.className = "status-msg ok";
+          window.location.assign(thanksUrl);
         })
         .catch(function () {
           msg.textContent = "Sorry, that didn't go through. Please try again or email us directly.";
           msg.className = "status-msg err";
-        })
-        .then(function () { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; } });
+          resetBtn();
+        });
     });
   }
-  wire("contact-form", "/api/contact", "contact-msg", "Thanks! Your message was received. We'll reply by email within 2 business days.");
-  wire("camp-interest-form", "/api/camp-interest", "camp-msg", "Thanks! You're on the list. We'll email you when 2027 enrollment opens.");
+  wire("contact-form", "/api/contact", "contact-msg", "contact-thanks.html");
+  wire("camp-interest-form", "/api/camp-interest", "camp-msg", "camp-thanks.html");
 
   // Contact topic preselect: contact.html?topic=sponsor
   var topic = document.getElementById("subject");

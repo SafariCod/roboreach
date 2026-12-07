@@ -429,6 +429,7 @@ fieldset { border: 0; padding: 0; margin: 0 0 1.1rem; }
 .thanks-hero .lead { margin-inline: auto; }
 .thanks-check { width: 72px; height: 72px; margin: 0 auto 1.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--peach); color: var(--ink); }
 .thanks-check svg { width: 36px; height: 36px; }
+.thanks-hero .btn-row { justify-content: center; }
 
 .people.p3 { grid-template-columns: repeat(3, 1fr); max-width: 880px; margin-inline: auto; }
 @media (max-width: 760px) { .people.p3 { grid-template-columns: 1fr 1fr; } }
